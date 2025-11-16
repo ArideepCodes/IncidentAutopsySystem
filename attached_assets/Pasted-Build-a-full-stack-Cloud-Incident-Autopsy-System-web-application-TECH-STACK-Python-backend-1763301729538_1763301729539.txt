@@ -1,0 +1,65 @@
+Build a full-stack "Cloud Incident Autopsy System" web application.
+
+TECH STACK:
+• Python backend (FastAPI or Flask)
+• Streamlit frontend OR simple HTML/CSS/JS dashboard (your choice)
+• MongoDB or SQLite database
+• Machine learning model for anomaly detection (Isolation Forest or LSTM)
+• Log parsers for AWS, Azure, and GCP
+
+CORE FEATURES:
+1. Upload cloud log files:
+   • AWS CloudTrail logs
+   • Azure Activity Logs
+   • Google Cloud Audit Logs
+
+2. Automated Forensic Analysis:
+   • Detect privilege escalation
+   • Detect unusual IAM activity
+   • Detect lateral movement
+   • Detect cloud resource manipulation
+   • Detect suspicious API calls
+   • Detect possible secret/key leakage
+   • Create a sequential attack timeline
+
+3. AI-Powered Report Generator:
+   • Summarize the incident
+   • Explain attacker path
+   • Identify affected resources
+   • Predict possible attacker intent
+   • Provide recommended mitigation steps
+
+4. Visualization Dashboard:
+   • Timeline chart
+   • IAM anomaly graph
+   • Geo-IP map for login anomalies
+   • Risk scoring meter
+
+5. Save & View Past Investigations:
+   • Store uploaded logs
+   • Store generated reports
+   • Reopen previous cases
+   • Export report as PDF
+
+6. Footer (MUST BE VISIBLE):
+   Made by **Arideep Kanshabanik**
+   GitHub: https://github.com/ArideepCodes
+   Instagram: https://www.instagram.com/greenflaghunyaar
+   LinkedIn: https://www.linkedin.com/in/arideep-kanshabanik
+   Portfolio: https://arideepcodes.github.io (if unavailable, use a placeholder)
+
+UI REQUIREMENTS:
+• Dark theme cyber-forensics style
+• Neon blue-green accent colors
+• Animated charts
+• Responsive UI
+• Logo section: "Cloud Incident Autopsy System"
+
+DEPLOYMENT REQUIREMENTS:
+• Project should run on Replit without errors
+• Include requirements.txt
+• Include README.md with setup instructions
+• Footer must appear on every page of the app
+
+GOAL:
+Create a professional-grade cyber forensics tool that simulates real cloud incident investigations with AI-driven insights.
