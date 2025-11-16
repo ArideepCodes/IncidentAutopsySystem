@@ -38,7 +38,28 @@ export default function CaseDetail() {
   });
 
   const handleExportPDF = async () => {
-    window.print();
+    try {
+      const response = await fetch(`/api/investigations/${investigationId}/export-pdf`, {
+        method: "POST",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to generate PDF");
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${investigation?.name.replace(/[^a-z0-9]/gi, "_")}_report.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error("Error exporting PDF:", error);
+      window.print();
+    }
   };
 
   if (loadingInvestigation) {

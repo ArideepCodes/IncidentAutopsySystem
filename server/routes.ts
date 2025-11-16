@@ -110,6 +110,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
         } catch (error) {
           console.error("Error generating AI report:", error);
+
+          const fallbackRiskScore = criticalCount * 20 + highCount * 10 + findings.length * 2;
+
+          await storage.createReport({
+            investigationId: investigation.id,
+            summary: `Analysis detected ${findings.length} security findings across ${files.length} log files with ${totalParsed} entries. ${criticalCount} critical and ${highCount} high severity issues require immediate attention.`,
+            attackerPath: `Timeline analysis shows suspicious activity patterns. Review the findings tab for detailed information about each security event.`,
+            affectedResources: findings.map((f) => f.affectedResources).flat(),
+            attackerIntent: `Based on the detected patterns, the activity suggests potential ${findings[0]?.category.replace(/_/g, " ")} attempts. Further investigation recommended.`,
+            mitigationSteps: [
+              "Review all detected findings and affected resources",
+              "Implement principle of least privilege for IAM policies",
+              "Enable CloudTrail/audit logging with alerts",
+              "Rotate compromised credentials immediately",
+              "Review and update security group rules",
+            ],
+            riskScore: Math.min(100, fallbackRiskScore),
+          });
         }
       }
 
@@ -157,6 +175,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching logs:", error);
       res.status(500).json({ error: "Failed to fetch logs" });
+    }
+  });
+
+  app.post("/api/investigations/:id/export-pdf", async (req, res) => {
+    try {
+      const investigation = await storage.getInvestigation(req.params.id);
+      if (!investigation) {
+        return res.status(404).json({ error: "Investigation not found" });
+      }
+
+      const findings = await storage.getFindingsByInvestigation(req.params.id);
+      const report = await storage.getReportByInvestigation(req.params.id);
+
+      const PDFDocument = require("pdfkit");
+      const doc = new PDFDocument({ margin: 50 });
+
+      const buffers: Buffer[] = [];
+      doc.on("data", buffers.push.bind(buffers));
+      doc.on("end", () => {
+        const pdfData = Buffer.concat(buffers);
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename="${investigation.name.replace(/[^a-z0-9]/gi, "_")}_report.pdf"`
+        );
+        res.send(pdfData);
+      });
+
+      doc.fontSize(24).text("Cloud Incident Autopsy Report", { align: "center" });
+      doc.moveDown();
+      doc.fontSize(16).text(investigation.name, { align: "center" });
+      doc.moveDown();
+
+      doc.fontSize(12).text(`Status: ${investigation.status}`, { continued: true });
+      doc.text(`   |   Severity: ${investigation.severity}`, { continued: true });
+      doc.text(`   |   Provider: ${investigation.cloudProvider.toUpperCase()}`);
+      doc.moveDown();
+
+      if (report) {
+        doc.fontSize(14).text("Risk Score", { underline: true });
+        doc.fontSize(12).text(`${report.riskScore}/100`);
+        doc.moveDown();
+
+        doc.fontSize(14).text("Executive Summary", { underline: true });
+        doc.fontSize(10).text(report.summary);
+        doc.moveDown();
+      }
+
+      doc.fontSize(14).text("Findings", { underline: true });
+      doc.fontSize(10).text(`Total findings detected: ${findings.length}`);
+      doc.moveDown();
+
+      findings.slice(0, 10).forEach((finding, index) => {
+        doc.fontSize(11).text(`${index + 1}. ${finding.title}`, { underline: true });
+        doc.fontSize(9).text(`Severity: ${finding.severity} | Category: ${finding.category}`);
+        doc.fontSize(9).text(finding.description);
+        doc.moveDown(0.5);
+      });
+
+      if (report?.mitigationSteps) {
+        doc.addPage();
+        doc.fontSize(14).text("Mitigation Steps", { underline: true });
+        doc.fontSize(10);
+
+        const steps = Array.isArray(report.mitigationSteps)
+          ? report.mitigationSteps
+          : [report.mitigationSteps];
+
+        steps.forEach((step, index) => {
+          doc.text(`${index + 1}. ${step}`);
+          doc.moveDown(0.3);
+        });
+      }
+
+      doc.end();
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      res.status(500).json({ error: "Failed to generate PDF" });
     }
   });
 
