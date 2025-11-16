@@ -83,9 +83,14 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
+        sans: ["Inter", "Space Grotesk", "var(--font-sans)"],
         serif: ["var(--font-serif)"],
-        mono: ["var(--font-mono)"],
+        mono: ["JetBrains Mono", "Fira Code", "var(--font-mono)"],
+      },
+      boxShadow: {
+        neon: "0 0 10px rgba(0, 245, 255, 0.5), 0 0 20px rgba(0, 245, 255, 0.3)",
+        "neon-green": "0 0 10px rgba(57, 255, 20, 0.5), 0 0 20px rgba(57, 255, 20, 0.3)",
+        "neon-sm": "0 0 5px rgba(0, 245, 255, 0.4)",
       },
       keyframes: {
         "accordion-down": {
